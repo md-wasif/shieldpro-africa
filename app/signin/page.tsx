@@ -1,7 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useState, Suspense } from "react"
 import Link from "next/link"
+import { useSearchParams, useRouter } from "next/navigation"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { toast } from "sonner"
+import { subscriberSignInSchema, subscriberSignUpSchema, type SubscriberSignInInput, type SubscriberSignUpInput } from "@/lib/validations/auth"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -9,6 +14,7 @@ import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Shield, User, Stethoscope, Users, ArrowLeft, Eye, EyeOff, Mail, Lock } from "lucide-react"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 type UserType = "subscriber" | "provider" | "agent"
 
@@ -44,9 +50,121 @@ const userTypes: UserTypeConfig[] = [
   }
 ]
 
-export default function SignInPage() {
+function SubscriberForm({ isSignUp, showPassword, setShowPassword }: { isSignUp: boolean, showPassword: boolean, setShowPassword: (v: boolean) => void }) {
+  const router = useRouter()
+  const [isLoading, setIsLoading] = useState(false)
+  
+  const { register, handleSubmit, formState: { errors } } = useForm<SubscriberSignUpInput | SubscriberSignInInput>({
+    resolver: zodResolver(isSignUp ? subscriberSignUpSchema : subscriberSignInSchema),
+    mode: "onBlur"
+  })
+
+  const onSubmit = async (data: any) => {
+    setIsLoading(true)
+    try {
+      const endpoint = isSignUp ? "/api/auth/subscriber/signup" : "/api/auth/subscriber/signin"
+      
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      })
+
+      const result = await res.json()
+
+      if (!res.ok) {
+        toast.error(result.message || "An error occurred")
+        return
+      }
+
+      toast.success(result.message || "Success!")
+      router.push("/") 
+    } catch (err) {
+      toast.error("Network error. Please try again.")
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {isSignUp && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="subscriber-firstName">First Name</Label>
+            <Input id="subscriber-firstName" placeholder="John" className="bg-input border-border text-foreground placeholder:text-muted-foreground" {...register("firstName")} />
+            {errors.firstName && <p className="text-xs text-destructive">{(errors.firstName as any).message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="subscriber-lastName">Last Name</Label>
+            <Input id="subscriber-lastName" placeholder="Doe" className="bg-input border-border text-foreground placeholder:text-muted-foreground" {...register("lastName")} />
+            {errors.lastName && <p className="text-xs text-destructive">{(errors.lastName as any).message}</p>}
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-2">
+        <Label htmlFor="subscriber-email">Email Address</Label>
+        <div className="relative">
+          <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input id="subscriber-email" type="email" placeholder="john@example.com" className="pl-10 bg-input border-border text-foreground placeholder:text-muted-foreground" {...register("email")} />
+        </div>
+        {errors.email && <p className="text-xs text-destructive">{(errors.email as any).message}</p>}
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <Label htmlFor="subscriber-password">Password</Label>
+          {!isSignUp && <Link href="#" className="text-xs text-primary hover:underline">Forgot password?</Link>}
+        </div>
+        <div className="relative">
+          <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input id="subscriber-password" type={showPassword ? "text" : "password"} placeholder="••••••••" className="pl-10 pr-10 bg-input border-border text-foreground placeholder:text-muted-foreground" {...register("password")} />
+          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
+        {errors.password && <p className="text-xs text-destructive">{(errors.password as any).message}</p>}
+      </div>
+
+      {isSignUp && (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor="subscriber-confirmPassword">Confirm Password</Label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input id="subscriber-confirmPassword" type="password" placeholder="••••••••" className="pl-10 bg-input border-border text-foreground placeholder:text-muted-foreground" {...register("confirmPassword")} />
+            </div>
+            {errors.confirmPassword && <p className="text-xs text-destructive">{(errors.confirmPassword as any).message}</p>}
+          </div>
+
+          <div className="flex items-start gap-2">
+            <Checkbox id="subscriber-terms" className="mt-1" required />
+            <Label htmlFor="subscriber-terms" className="text-sm text-muted-foreground font-normal">
+              I agree to the <Link href="#" className="text-primary hover:underline">Terms of Service</Link> and <Link href="#" className="text-primary hover:underline">Privacy Policy</Link>
+            </Label>
+          </div>
+        </>
+      )}
+
+      {!isSignUp && (
+        <div className="flex items-center gap-2">
+          <Checkbox id="subscriber-remember" />
+          <Label htmlFor="subscriber-remember" className="text-sm text-muted-foreground font-normal">Remember me for 30 days</Label>
+        </div>
+      )}
+
+      <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={isLoading}>
+        {isLoading ? "Please wait..." : isSignUp ? "Create Account" : "Sign In"}
+      </Button>
+    </form>
+  )
+}
+
+function SignInContent() {
+  const searchParams = useSearchParams()
   const [activeTab, setActiveTab] = useState<UserType>("subscriber")
-  const [isSignUp, setIsSignUp] = useState(false)
+  const [isSignUp, setIsSignUp] = useState(searchParams.get("mode") === "signup")
   const [showPassword, setShowPassword] = useState(false)
 
   return (
@@ -63,12 +181,15 @@ export default function SignInPage() {
               <span className="text-xs text-muted-foreground">Africa Ltd</span>
             </div>
           </Link>
-          <Link href="/">
-            <Button variant="ghost" className="gap-2 text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="h-4 w-4" />
-              Back to Home
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link href="/">
+              <Button variant="ghost" className="gap-2 text-muted-foreground hover:text-foreground">
+                <ArrowLeft className="h-4 w-4" />
+                Back to Home
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -123,7 +244,10 @@ export default function SignInPage() {
                       </div>
                     </div>
 
-                    <form className="space-y-4">
+                    {type.id === "subscriber" ? (
+                      <SubscriberForm isSignUp={isSignUp} showPassword={showPassword} setShowPassword={setShowPassword} />
+                    ) : (
+                      <form className="space-y-4">
                       {isSignUp && (
                         <div className="grid gap-4 sm:grid-cols-2">
                           <div className="space-y-2">
@@ -247,6 +371,7 @@ export default function SignInPage() {
                         {isSignUp ? "Create Account" : "Sign In"}
                       </Button>
                     </form>
+                    )}
                   </TabsContent>
                 ))}
               </Tabs>
@@ -290,5 +415,20 @@ export default function SignInPage() {
         </div>
       </footer>
     </div>
+  )
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-pulse flex flex-col items-center gap-4">
+          <div className="h-10 w-10 bg-primary/20 rounded-lg"></div>
+          <div className="h-4 w-24 bg-muted rounded"></div>
+        </div>
+      </div>
+    }>
+      <SignInContent />
+    </Suspense>
   )
 }
