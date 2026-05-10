@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge"
 import { Shield, Target, Eye, Users, Award, Globe } from "lucide-react"
+import Image from "next/image"
 
 export function About() {
   return (
@@ -23,8 +24,8 @@ export function About() {
               <div className="absolute inset-0 bg-primary/10 rounded-2xl transform rotate-3" />
               <div className="relative bg-card border border-border rounded-2xl p-8">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary">
-                    <Shield className="h-7 w-7 text-primary-foreground" />
+                  <div className="flex h-14 w-14 items-center justify-center">
+                    <Image src="/logo.png" alt="ShieldPro Logo" width={50} height={50} className="object-contain" />
                   </div>
                   <div>
                     <h3 className="text-xl font-bold text-foreground">ShieldPro Africa Ltd</h3>

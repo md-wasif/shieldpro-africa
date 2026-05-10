@@ -2,6 +2,7 @@
 
 import { useState, Suspense } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useSearchParams, useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -173,8 +174,8 @@ function SignInContent() {
       <header className="border-b border-border">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
-              <Shield className="h-6 w-6 text-primary-foreground" />
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg">
+              <Image src="/logo.png" alt="ShieldPro Logo" width={40} height={40} className="object-contain" />
             </div>
             <div className="flex flex-col">
               <span className="text-lg font-bold text-foreground">ShieldPro</span>
