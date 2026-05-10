@@ -223,7 +223,7 @@ function SignInContent() {
                     <TabsTrigger 
                       key={type.id} 
                       value={type.id}
-                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground shadow-sm transition-all"
                     >
                       <type.icon className="h-4 w-4 mr-2" />
                       {type.label}
