@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     // 5. Generate JWT Token
     const secret = new TextEncoder().encode(process.env.JWT_SECRET);
     const token = await new SignJWT({ 
-        id: user._id, 
+        id: user._id.toString(), 
         email: user.email,
         role: "subscriber"
       })

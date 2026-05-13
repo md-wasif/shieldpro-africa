@@ -12,7 +12,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
-import { createClient } from '@/lib/supabase'
 import { Scale, Stethoscope, Umbrella } from 'lucide-react'
 
 const serviceRequestSchema = z.object({
@@ -47,7 +46,6 @@ const serviceTypeConfig = {
 function RequestServiceContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const supabase = createClient()
   const [isLoading, setIsLoading] = useState(false)
 
   const serviceType = (searchParams.get('type') || 'legal') as keyof typeof serviceTypeConfig
@@ -64,27 +62,31 @@ function RequestServiceContent() {
   async function onSubmit(data: ServiceRequestValues) {
     setIsLoading(true)
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-
-      if (!user) {
-        toast.error('User not found')
-        router.push('/subscriber/login')
+      const token = localStorage.getItem('token')
+      if (!token) {
+        toast.error('Authentication required')
+        router.push('/signin')
         return
       }
 
-      const { error } = await supabase.from('service_requests').insert({
-        user_id: user.id,
-        service_type: serviceType,
-        title: data.title,
-        description: data.description,
-        priority: data.priority,
-        status: 'pending',
+      const res = await fetch('/api/service-requests', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          serviceType,
+          title: data.title,
+          description: data.description,
+          priority: data.priority,
+        })
       })
 
-      if (error) {
-        toast.error('Failed to create service request')
+      const result = await res.json()
+
+      if (!res.ok) {
+        toast.error(result.message || 'Failed to create service request')
         return
       }
 

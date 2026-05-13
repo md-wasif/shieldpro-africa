@@ -21,7 +21,7 @@ export function Hero() {
           <h1 className="mb-6 text-balance text-4xl font-bold tracking-tight text-foreground md:text-5xl lg:text-6xl">
             Your Shield for{" "}
             <span className="text-primary">Legal, Medical</span> &{" "}
-            <span className="text-accent">Insurance</span> Services
+            <span className="text-primary dark:text-accent">Insurance</span> Services
           </h1>
           
           <p className="mx-auto mb-8 max-w-2xl text-pretty text-lg text-muted-foreground md:text-xl">

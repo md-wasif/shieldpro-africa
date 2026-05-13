@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Shield, User, Stethoscope, Users, ArrowLeft, Eye, EyeOff, Mail, Lock } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { auth } from "@/lib/utils"
 
 type UserType = "subscriber" | "provider" | "agent"
 
@@ -54,6 +55,7 @@ const userTypes: UserTypeConfig[] = [
 function SubscriberForm({ isSignUp, showPassword, setShowPassword }: { isSignUp: boolean, showPassword: boolean, setShowPassword: (v: boolean) => void }) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
   
   const { register, handleSubmit, formState: { errors } } = useForm<SubscriberSignUpInput | SubscriberSignInInput>({
     resolver: zodResolver(isSignUp ? subscriberSignUpSchema : subscriberSignInSchema),
@@ -62,6 +64,7 @@ function SubscriberForm({ isSignUp, showPassword, setShowPassword }: { isSignUp:
 
   const onSubmit = async (data: any) => {
     setIsLoading(true)
+    setServerError(null)
     try {
       const endpoint = isSignUp ? "/api/auth/subscriber/signup" : "/api/auth/subscriber/signin"
       
@@ -74,14 +77,21 @@ function SubscriberForm({ isSignUp, showPassword, setShowPassword }: { isSignUp:
       const result = await res.json()
 
       if (!res.ok) {
-        toast.error(result.message || "An error occurred")
+        setServerError(result.message || "An error occurred")
         return
       }
 
+      // Store the token
+      if (result.token) {
+        auth.setToken(result.token)
+        // Also set cookie for middleware
+        document.cookie = `token=${result.token}; path=/; max-age=2592000; samesite=strict`
+      }
+
       toast.success(result.message || "Success!")
-      router.push("/") 
+      router.push("/subscriber/dashboard") 
     } catch (err) {
-      toast.error("Network error. Please try again.")
+      setServerError("Network error. Please try again.")
     } finally {
       setIsLoading(false)
     }
@@ -89,6 +99,11 @@ function SubscriberForm({ isSignUp, showPassword, setShowPassword }: { isSignUp:
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {serverError && (
+        <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
+          {serverError}
+        </div>
+      )}
       {isSignUp && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
@@ -223,7 +238,7 @@ function SignInContent() {
                     <TabsTrigger 
                       key={type.id} 
                       value={type.id}
-                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
                     >
                       <type.icon className="h-4 w-4 mr-2" />
                       {type.label}
