@@ -24,6 +24,7 @@ import {
   Shield
 } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { auth } from '@/lib/utils'
 import { Separator } from '@/components/ui/separator'
 import { toast } from 'sonner'
@@ -251,56 +252,94 @@ export default function DashboardPage() {
     <main className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30 pb-8">
       <div className="max-w-7xl mx-auto p-4 pt-8">
         <Tabs defaultValue="overview" className="flex flex-col w-full min-w-0">
-              <div className="bg-card/50 backdrop-blur-sm border border-border/50 rounded-2xl p-6 shadow-lg w-full">
+              <div className="sticky top-2 sm:top-4 z-50 bg-background/60 backdrop-blur-xl border border-border/40 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-xl mb-6 sm:mb-8 transition-all duration-300 hover:shadow-2xl hover:border-primary/20">
                 <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center">
-                      <Shield className="h-6 w-6 text-primary" />
+                  {/* Brand & Actions Mobile Row */}
+                  <div className="flex items-center justify-between w-full lg:w-auto gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0 group">
+                      <div className="relative h-10 w-10 sm:h-12 sm:w-12 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shrink-0">
+                        <div className="absolute inset-0 bg-primary/5 rounded-xl blur-lg group-hover:bg-primary/10"></div>
+                        <Image 
+                          src="/logo.png" 
+                          alt="ShieldPro Logo" 
+                          width={48} 
+                          height={48} 
+                          className="relative object-contain h-full w-full"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-primary via-foreground to-foreground/70 bg-clip-text text-transparent truncate">
+                          ShieldPro
+                        </h1>
+                        <div className="flex items-center gap-1.5 sm:gap-2">
+                          <span className="text-[8px] sm:text-[10px] font-bold uppercase tracking-widest text-primary/80 bg-primary/10 px-1 sm:px-1.5 py-0.5 rounded shrink-0">Africa</span>
+                          <Separator orientation="vertical" className="h-3 bg-border/50" />
+                          <p className="text-[10px] sm:text-xs font-medium text-muted-foreground truncate">
+                            {user?.firstName}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <h1 className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-                        ShieldPro
-                      </h1>
-                      <p className="text-xs text-muted-foreground truncate">
-                        Africa Ltd
-                        {/* {getGreeting()}, {user?.firstName} */}
-                      </p>
+
+                    {/* Mobile Only Actions */}
+                    <div className="flex lg:hidden items-center gap-2">
+                      <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full">
+                        <Settings className="h-4 w-4" />
+                      </Button>
+                      <Button variant="outline" onClick={handleLogout} size="icon" className="h-9 w-9 rounded-xl border-border/50 text-red-500 hover:bg-red-50">
+                        <LogOut className="h-4 w-4" />
+                      </Button>
                     </div>
                   </div>
 
-                  <div className="flex-1 min-w-0">
-                    <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-2 bg-muted/70 border border-border/20 h-12 rounded-full p-1">
+                  {/* Tabs Navigation */}
+                  <div className="w-full lg:flex-1 lg:max-w-2xl">
+                    <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-1 bg-muted/20 border border-border/5 h-auto lg:h-11 rounded-xl p-1">
                       <TabsTrigger
                         value="overview"
-                        className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-sm font-medium"
+                        className="rounded-lg py-2 lg:py-0 data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/30 transition-all duration-300 text-xs sm:text-sm font-semibold"
                       >
                         Overview
                       </TabsTrigger>
                       <TabsTrigger
                         value="services"
-                        className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-sm font-medium"
+                        className="rounded-lg py-2 lg:py-0 data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/30 transition-all duration-300 text-xs sm:text-sm font-semibold"
                       >
                         Services
                       </TabsTrigger>
                       <TabsTrigger
                         value="subscribe"
-                        className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-sm font-medium"
+                        className="rounded-lg py-2 lg:py-0 data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/30 transition-all duration-300 text-xs sm:text-sm font-semibold"
                       >
                         Subscribe
                       </TabsTrigger>
                       <TabsTrigger
                         value="profile"
-                        className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-sm font-medium"
+                        className="rounded-lg py-2 lg:py-0 data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/30 transition-all duration-300 text-xs sm:text-sm font-semibold"
                       >
                         Profile & KYC
                       </TabsTrigger>
                     </TabsList>
                   </div>
 
-                  <div className="flex-shrink-0 w-full lg:w-auto">
-                    <Button variant="outline" onClick={handleLogout} className="gap-2 h-10 w-full lg:w-auto">
-                      <LogOut className="h-4 w-4" />
-                      Logout
+                  {/* Desktop Only Actions */}
+                  <div className="hidden lg:flex items-center gap-3">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="rounded-full hover:bg-primary/5 text-muted-foreground hover:text-primary transition-colors"
+                      title="Settings"
+                    >
+                      <Settings className="h-5 w-5" />
+                    </Button>
+                    <Separator orientation="vertical" className="h-8 bg-border/50" />
+                    <Button 
+                      variant="outline" 
+                      onClick={handleLogout} 
+                      className="gap-2 h-10 rounded-xl border-border/50 hover:bg-red-50 hover:text-red-600 hover:border-red-200 dark:hover:bg-red-950/30 dark:hover:text-red-400 dark:hover:border-red-900/50 transition-all duration-200 px-5 group/logout"
+                    >
+                      <LogOut className="h-4 w-4 transition-transform group-hover/logout:-translate-x-1" />
+                      <span className="font-medium">Logout</span>
                     </Button>
                   </div>
                 </div>
@@ -459,13 +498,13 @@ export default function DashboardPage() {
                             key={request.id}
                             className="p-4 border border-border/50 rounded-xl hover:border-primary/20 hover:bg-primary/5 transition-all duration-200 group"
                           >
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
+                            <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+                              <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-3 mb-2">
-                                  <div className="p-2 bg-muted rounded-lg group-hover:bg-primary/10 transition-colors">
+                                  <div className="p-2 bg-muted rounded-lg group-hover:bg-primary/10 transition-colors shrink-0">
                                     {serviceIcons[request.serviceType]}
                                   </div>
-                                  <h4 className="font-semibold text-lg">{request.title}</h4>
+                                  <h4 className="font-semibold text-lg truncate">{request.title}</h4>
                                 </div>
                                 <p className="text-xs text-muted-foreground mb-3 flex items-center gap-2">
                                   <Clock className="h-3 w-3" />
@@ -479,11 +518,11 @@ export default function DashboardPage() {
                                   {request.description}
                                 </p>
                               </div>
-                              <div className="flex flex-col items-end gap-3 ml-4">
-                                <Badge className={`${statusColors[request.status]} border-0 font-medium`}>
+                              <div className="flex flex-row sm:flex-col items-center sm:items-end gap-3 w-full sm:w-auto border-t sm:border-t-0 pt-3 sm:pt-0">
+                                <Badge className={`${statusColors[request.status]} border-0 font-medium whitespace-nowrap`}>
                                   {request.status}
                                 </Badge>
-                                <span className={`text-xs font-semibold capitalize px-2 py-1 rounded-full ${priorityColors[request.priority]} bg-muted`}>
+                                <span className={`text-xs font-semibold capitalize px-2 py-1 rounded-full ${priorityColors[request.priority]} bg-muted whitespace-nowrap`}>
                                   {request.priority}
                                 </span>
                               </div>
@@ -597,33 +636,31 @@ export default function DashboardPage() {
                         {recentRequests.map((request) => (
                           <div
                             key={request.id}
-                            className="p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                            className="p-3 border rounded-lg hover:bg-muted/50 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
                           >
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <div className="flex items-center gap-2 mb-1">
-                                  {serviceIcons[request.serviceType]}
-                                  <h4 className="font-medium">{request.title}</h4>
-                                </div>
-                                <p className="text-xs text-muted-foreground mb-2">
-                                  {new Date(request.createdAt).toLocaleDateString()} at{' '}
-                                  {new Date(request.createdAt).toLocaleTimeString([], {
-                                    hour: '2-digit',
-                                    minute: '2-digit',
-                                  })}
-                                </p>
-                                <p className="text-sm line-clamp-1 text-muted-foreground">
-                                  {request.description}
-                                </p>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                {serviceIcons[request.serviceType]}
+                                <h4 className="font-medium truncate">{request.title}</h4>
                               </div>
-                              <div className="flex flex-col items-end gap-2">
-                                <Badge className={statusColors[request.status]}>
-                                  {request.status}
-                                </Badge>
-                                <span className={`text-xs font-semibold capitalize ${priorityColors[request.priority]}`}>
-                                  {request.priority}
-                                </span>
-                              </div>
+                              <p className="text-xs text-muted-foreground mb-2">
+                                {new Date(request.createdAt).toLocaleDateString()} at{' '}
+                                {new Date(request.createdAt).toLocaleTimeString([], {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </p>
+                              <p className="text-sm line-clamp-1 text-muted-foreground">
+                                {request.description}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0">
+                              <Badge className={`${statusColors[request.status]} whitespace-nowrap`}>
+                                {request.status}
+                              </Badge>
+                              <span className={`text-xs font-semibold capitalize whitespace-nowrap ${priorityColors[request.priority]}`}>
+                                {request.priority}
+                              </span>
                             </div>
                           </div>
                         ))}
@@ -651,7 +688,7 @@ export default function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                       <Tabs defaultValue="all" className="w-full">
-                        <TabsList className="grid w-full grid-cols-4">
+                       <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto p-1 gap-1">
                           <TabsTrigger value="all">All ({stats?.total || 0})</TabsTrigger>
                           <TabsTrigger value="pending">Pending ({stats?.pending || 0})</TabsTrigger>
                           <TabsTrigger value="in-progress">In Progress ({stats?.inProgress || 0})</TabsTrigger>
@@ -885,7 +922,11 @@ export default function DashboardPage() {
                           <span className="font-semibold text-green-600">Verified</span>
                         </div>
                       </div>
-                      <Button variant="outline" className="w-full">
+                      <Button 
+                        variant="default" 
+                        className="w-full bg-primary/10 hover:bg-primary text-primary hover:text-primary-foreground transition-all duration-300 border border-primary/20 hover:border-primary group"
+                      >
+                        <User className="h-4 w-4 mr-2 transition-transform group-hover:scale-110" />
                         Edit Profile
                       </Button>
                     </CardContent>
@@ -921,7 +962,11 @@ export default function DashboardPage() {
                         <p className="text-sm text-muted-foreground">Next Verification</p>
                         <p className="font-semibold">May 15, 2027</p>
                       </div>
-                      <Button variant="outline" className="w-full">
+                      <Button 
+                        variant="default" 
+                        className="w-full bg-primary/10 hover:bg-primary text-primary hover:text-primary-foreground transition-all duration-300 border border-primary/20 hover:border-primary group"
+                      >
+                        <Download className="h-4 w-4 mr-2 transition-transform group-hover:scale-110" />
                         Update Documents
                       </Button>
                     </CardContent>
@@ -930,60 +975,91 @@ export default function DashboardPage() {
 
                 {/* Status Summary */}
                 {stats && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Request Status Summary</CardTitle>
+                  <Card className="border-border/50 shadow-sm overflow-hidden">
+                    <CardHeader className="bg-muted/30 pb-2 pt-4">
+                      <CardTitle className="flex items-center gap-2 text-lg">
+                        <Clock className="h-5 w-5 text-primary" />
+                        Request Status Summary
+                      </CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Clock className="h-4 w-4 text-yellow-600" />
-                          <span className="text-sm">Pending</span>
+                    <CardContent className="pt-6">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="flex items-center justify-between p-4 rounded-xl bg-yellow-500/5 border border-yellow-500/20 group hover:bg-yellow-500/10 transition-colors">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-yellow-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                              <Clock className="h-5 w-5 text-yellow-600" />
+                            </div>
+                            <span className="font-semibold">Pending</span>
+                          </div>
+                          <Badge className="bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-0 text-lg px-3 py-0">{stats.pending || 0}</Badge>
                         </div>
-                        <Badge variant="outline">{stats.pending || 0}</Badge>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <AlertCircle className="h-4 w-4 text-blue-600" />
-                          <span className="text-sm">In Progress</span>
+                        
+                        <div className="flex items-center justify-between p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 group hover:bg-blue-500/10 transition-colors">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-blue-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                              <AlertCircle className="h-5 w-5 text-blue-600" />
+                            </div>
+                            <span className="font-semibold">In Progress</span>
+                          </div>
+                          <Badge className="bg-blue-500/20 text-blue-700 dark:text-blue-400 border-0 text-lg px-3 py-0">{stats.inProgress || 0}</Badge>
                         </div>
-                        <Badge variant="outline">{stats.inProgress || 0}</Badge>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-green-600" />
-                          <span className="text-sm">Completed</span>
+
+                        <div className="flex items-center justify-between p-4 rounded-xl bg-green-500/5 border border-green-500/20 group hover:bg-green-500/10 transition-colors">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-green-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                              <CheckCircle2 className="h-5 w-5 text-green-600" />
+                            </div>
+                            <span className="font-semibold">Completed</span>
+                          </div>
+                          <Badge className="bg-green-500/20 text-green-700 dark:text-green-400 border-0 text-lg px-3 py-0">{stats.completed || 0}</Badge>
                         </div>
-                        <Badge variant="outline">{stats.completed || 0}</Badge>
                       </div>
                     </CardContent>
                   </Card>
                 )}
 
                 {/* Quick Links */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Resources</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    <Link href="/subscriber/request-service">
-                      <Button variant="ghost" className="w-full justify-start">
-                        <Plus className="h-4 w-4 mr-2" />
-                        New Request
-                      </Button>
-                    </Link>
-                    <Link href="#settings">
-                      <Button variant="ghost" className="w-full justify-start">
-                        <Settings className="h-4 w-4 mr-2" />
-                        Settings
-                      </Button>
-                    </Link>
-                    <Button variant="ghost" className="w-full justify-start">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download Report
-                    </Button>
-                  </CardContent>
-                </Card>
+                  <Card className="border-border/50 shadow-sm">
+                    <CardHeader className="bg-muted/30 pb-2 pt-4">
+                      <CardTitle className="flex items-center gap-2 text-lg">
+                        <Settings className="h-5 w-5 text-primary" />
+                        Resources & Quick Links
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-6">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <Link href="/subscriber/request-service" className="group">
+                          <div className="h-full p-4 rounded-xl border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all duration-300">
+                            <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                              <Plus className="h-5 w-5 text-primary" />
+                            </div>
+                            <h4 className="font-bold mb-1">New Request</h4>
+                            <p className="text-xs text-muted-foreground">Start a new service inquiry</p>
+                          </div>
+                        </Link>
+                        
+                        <Link href="#settings" className="group">
+                          <div className="h-full p-4 rounded-xl border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all duration-300">
+                            <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                              <Settings className="h-5 w-5 text-primary" />
+                            </div>
+                            <h4 className="font-bold mb-1">Account Settings</h4>
+                            <p className="text-xs text-muted-foreground">Manage your preferences</p>
+                          </div>
+                        </Link>
+
+                        <div className="group cursor-pointer">
+                          <div className="h-full p-4 rounded-xl border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all duration-300">
+                            <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                              <Download className="h-5 w-5 text-primary" />
+                            </div>
+                            <h4 className="font-bold mb-1">Reports</h4>
+                            <p className="text-xs text-muted-foreground">Download your service history</p>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
               </TabsContent>
               </div>
             </Tabs>
